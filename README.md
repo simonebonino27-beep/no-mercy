@@ -12,3 +12,6 @@ Nota: fuori da Claude i dati restano salvati sul telefono di chi la usa. La part
 
 ## Tutorial
 Parte da solo dopo la creazione del profilo. Si riapre dal cerchio in alto a destra → **Guida e tutorial**. Tutti i testi sono in `js/tutorial.js`.
+
+## Corpo 3D
+`assets/body_f.bin` e `assets/body_m.bin` derivano dai modelli di [MakeHuman](https://github.com/makehumancommunity/makehuman), rilasciati con licenza CC0. Il motore è in `js/body3d.js`.

@@ -198,7 +198,7 @@ NM.summary = function(){
   const prs = {}; ss.forEach(s => s.ex.forEach(e => e.sets.forEach(x => { if (x.ok && num(x.kg) > 0){ const v = e1rm(num(x.kg), num(x.r)); if (!prs[e.id] || v > prs[e.id][3]) prs[e.id] = [e.n || exName(e.id), num(x.kg), num(x.r), r1(v), s.date]; } })));
   const meas = share("misure") ? mDates().slice(-24).map(k => ({d:k, ...Object.fromEntries(D.FIELDS.filter(([f]) => f !== "peso" && S.m[k][f]).map(([f]) => [f, num(S.m[k][f])]))})) : [];
   return {
-    name:S.p.name||"", sex:S.p.sex||"f", pal:S.p.pal||"aurora", height:+S.p.height||0, goalType:S.p.goalType||"perdere", goal:+(S.p.goal||15), goalDate:goalDate(),
+    name:S.p.name||"", sex:S.p.sex||"f", pal:S.p.pal||"aurora", height:+S.p.height||0, look:S.p.look||null, goalType:S.p.goalType||"perdere", goal:+(S.p.goal||15), goalDate:goalDate(),
     prog: w && share("peso") ? w.lost : null, weights: share("peso") ? mDates().filter(k => S.m[k].peso).slice(-40).map(k => [k, num(S.m[k].peso)]) : [],
     meas, snaps: share("misure") ? Object.values(S.sn).sort((a,b) => a.date < b.date ? -1 : 1).slice(-12) : [],
     photos: share("foto") ? Object.values(S.ph).filter(p => p.url).sort((a,b) => a.date < b.date ? -1 : 1).slice(-24).map(p => ({d:p.date, url:p.url})) : [],
@@ -554,13 +554,27 @@ function vRicette(){
 /* ---------- PROGRESSI: corpo 3D ---------- */
 let ghostSel = "last", body = null;
 function snapsSorted(){ return Object.entries(S.sn).map(([k,v]) => ({k, ...v})).sort((a,b) => a.date < b.date ? -1 : 1); }
+const distTxt = v => v ? (v > 0 ? "+" : "−") + Math.abs(v) : "0";
+function lookCard(){
+  const L = NM.LOOK, c = NM.lookOf(S.p.look, isM()?"m":"f");
+  const row = (t, k, o, sw) => `<label>${t}</label><div class="scroll">${Object.entries(o).map(([v,x]) => `<button class="chip ${String(c[k])===v?"on":""}" data-lo="${k}:${v}" aria-pressed="${String(c[k])===v}">${sw && x[1] ? `<i class="dotc" style="background:${x[1]}"></i>` : ""}${x[0]}</button>`).join("")}</div>`;
+  return `<details class="card" id="lookC"><summary><h3>Personalizza l'avatar</h3></summary>
+  ${row("Capelli","hair",L.CUTS)}${row("Colore capelli","hairC",L.HAIRC,1)}${row("Pelle","skin",L.SKINS,1)}${isM()?row("Barba","beard",L.BEARDS):""}${row("Vestiti","fit",L.FITS,1)}</details>
+  <details class="card" id="distC"><summary><h3>Dove metti i chili</h3></summary><p class="mute">A parità di peso ognuno è fatto a modo suo: sposta i cursori finché ti somiglia. Le circonferenze che hai misurato restano quelle.</p>
+  ${L.PARTS.map(([k,n]) => `<div class="dist"><span>${n}</span><input type="range" min="-2" max="2" step="1" value="${+c.dist[k]||0}" data-di="${k}" aria-label="${n}"><b>${distTxt(+c.dist[k]||0)}</b></div>`).join("")}<button class="ghost" id="diR">Azzera</button></details>`;
+}
 function vCorpo(){
   const keys = mDates(), sn = snapsSorted(), cur = measuresAt(TODAY), g = ghostSel === "last" ? sn[sn.length-1] : sn.find(s => s.k === ghostSel);
   const lastM = keys.length ? S.m[keys[keys.length-1]] : {};
   bind(() => {
-    const el = $("b3d"); if (el){ body = NM.mountBody(el, {current:cur, ghosts: g ? [{m:g.m}] : [], sex: isM()?"m":"f", height: S.p.height, colorA: getComputedStyle(document.documentElement).getPropertyValue("--a").trim(), colorB: getComputedStyle(document.documentElement).getPropertyValue("--b").trim(), ghostColor:"#ffffff"}); cleanup.push(() => body && body.dispose()); }
+    const el = $("b3d"); if (el){ body = NM.mountBody(el, {current:cur, known:D.FIELDS.map(f => f[0]).filter(f => keys.some(k => S.m[k][f])), ghosts: g ? [{m:g.m}] : [], sex: isM()?"m":"f", look: S.p.look, height: S.p.height, colorA: getComputedStyle(document.documentElement).getPropertyValue("--a").trim(), colorB: getComputedStyle(document.documentElement).getPropertyValue("--b").trim(), ghostColor:"#ffffff"}); cleanup.push(() => body && body.dispose()); }
     each("[data-vw]", b => b.onclick = () => body && (b.dataset.vw === "spin" ? body.spin() : body.view(+b.dataset.vw)));
     each("[data-g]", b => b.onclick = () => { ghostSel = b.dataset.g; render(); });
+    const lookSave = l => { NM.saveProfile({look:l}); body && body.look(l); };
+    const stick = () => $("b3d").classList.toggle("stick", $("lookC").open || $("distC").open); $("lookC").ontoggle = $("distC").ontoggle = stick;
+    each("[data-lo]", b => b.onclick = () => { const [k,v] = b.dataset.lo.split(":"); b.parentElement.querySelectorAll("button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); lookSave({...NM.lookOf(S.p.look, isM()?"m":"f"), [k]:v}); });
+    each("[data-di]", r => { r.oninput = () => { r.nextElementSibling.textContent = distTxt(+r.value); }; r.onchange = () => { const l = NM.lookOf(S.p.look, isM()?"m":"f"); lookSave({...l, dist:{...l.dist, [r.dataset.di]:+r.value}}); }; });
+    on("diR","click",() => { each("[data-di]", r => { r.value = 0; r.nextElementSibling.textContent = distTxt(0); }); lookSave({...NM.lookOf(S.p.look, isM()?"m":"f"), dist:{}}); });
     on("snapB","click",() => { if (!keys.length){ toast("Prima inserisci le misure"); return; } const l = $("snapN").value.trim() || pd(TODAY).toLocaleDateString("it-IT",{month:"long",year:"numeric"}); const id = Date.now().toString(36);
       tracked(() => { NM.save("sn_"+id, {label:l, date:TODAY, m:cur}); addEvent(`ha salvato la silhouette «${l}»`, "star"); }); ghostSel = "last";
       NM.celebrate({icon:"star", kicker:"SILHOUETTE SALVATA", title:l, sub:"Dal prossimo mese la vedrai trasparente, sovrapposta a quella nuova."}); render(); });
@@ -574,6 +588,7 @@ function vCorpo(){
   return `<div class="b3d" id="b3d"></div>
   <div class="b3d-ui"><button class="chip" data-vw="0">Fronte</button><button class="chip" data-vw="${Math.PI/2}">Lato</button><button class="chip" data-vw="${Math.PI}">Dietro</button><button class="chip" data-vw="spin">Ruota</button></div>
   <p class="mute" style="text-align:center">Trascina col dito per girarla.${g?` In trasparenza: «${esc(g.label)}».`:""}</p>
+  ${lookCard()}
   <div class="card"><h3>Confronta con</h3><div class="scroll" style="margin-top:8px"><button class="chip ${ghostSel==="none"?"on":""}" data-g="none">Nessuna</button>${sn.map((s,i) => `<button class="chip ${(g&&g.k===s.k)?"on":""}" data-g="${s.k}">${esc(s.label)}</button>`).join("")}</div>
   ${diff?`<div class="diff" style="margin-top:12px">${diff}</div>`:""}
   <label for="snapN">Salva la silhouette di oggi</label><div class="row nw"><input id="snapN" maxlength="30" placeholder="${esc(pd(TODAY).toLocaleDateString("it-IT",{month:"long",year:"numeric"}))}"><button class="pri" id="snapB">Salva</button></div>
@@ -684,7 +699,7 @@ function vProfilo(){
   const k7 = (p.kcal||[]).filter(x => x[0] > addD(TODAY,-7));
   bind(() => {
     each("[data-ps]", b => b.onclick = () => { pSel = b.dataset.ps; render(); });
-    const el = $("pb3d"); if (el && lastM){ const def = D.DEF[p.sex==="m"?"m":"f"]; pBody = NM.mountBody(el, {current:{...def, ...lastM}, ghosts: gh ? [{m:gh.m}] : [], sex:p.sex, height:p.height, colorA:pal.a, colorB:pal.b}); cleanup.push(() => pBody && pBody.dispose()); }
+    const el = $("pb3d"); if (el && lastM){ const def = D.DEF[p.sex==="m"?"m":"f"]; pBody = NM.mountBody(el, {current:{...def, ...lastM}, ghosts: gh ? [{m:gh.m}] : [], sex:p.sex, look:p.look, height:p.height, colorA:pal.a, colorB:pal.b}); cleanup.push(() => pBody && pBody.dispose()); }
     on("pCheer","click",() => sendCheer(pid, $("pCh").value)); each("[data-ch]", b => b.onclick = () => sendCheer(pid, b.dataset.ch));
   });
   return `${os.length>1?`<div class="scroll">${os.map(([i,v]) => `<button class="chip ${i===pid?"on":""}" data-ps="${esc(i)}">${esc(v.name)}</button>`).join("")}</div>`:""}
