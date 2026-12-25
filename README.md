@@ -9,3 +9,6 @@ App di allenamento per due: schede serie per serie con coach, calorie, acqua e s
 4. Dopo un minuto l'app è online su `https://TUO-UTENTE.github.io/NOME-REPO/`.
 
 Nota: fuori da Claude i dati restano salvati sul telefono di chi la usa. La parte di coppia (bacheca, chat, profilo del partner) e le foto online funzionano solo collegando un database esterno.
+
+## Tutorial
+Parte da solo dopo la creazione del profilo. Si riapre dal cerchio in alto a destra → **Guida e tutorial**. Tutti i testi sono in `js/tutorial.js`.

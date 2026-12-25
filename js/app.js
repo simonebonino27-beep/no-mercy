@@ -262,6 +262,7 @@ function render(){
   const V = VIEWS[tab + (sub ? "/" + sub : "")] || VIEWS.oggi;
   $("view").innerHTML = segs() + banner() + V();
   binders.forEach(f => f());
+  NM.tut.afterRender();
   pending = false;
   if (NM.loaded && !S.p.name) openSettings(true);
 }
@@ -757,6 +758,7 @@ function openSettings(first){
   let pal = D.PALS[P.pal] ? P.pal : (OLDPAL[P.pal] || "aurora"), mode = P.mode || "dark";
   sh.innerHTML = `<div class="card" role="dialog" aria-label="Impostazioni"><div class="row sb"><h2>${first?"Benvenut"+(P.sex==="m"?"o":"a")+" in NO MERCY":"Profilo e impostazioni"}</h2>${first?"":'<button id="xS">Chiudi</button>'}</div>
   ${first?'<p class="mute">Due minuti per creare il profilo: schede, misure, testi e coach si adattano a te.</p>':""}
+  ${first?"":'<button id="sGuide" class="pri" type="button" style="width:100%;margin-top:14px">Guida e tutorial</button>'}
   <label for="sName">Nome</label><input id="sName" maxlength="24" value="${esc(P.name||"")}" autocomplete="given-name">
   <label>Sesso</label><div class="g2" id="sSex"><button type="button" data-x="f" class="${P.sex!=="m"?"pri":""}">Donna</button><button type="button" data-x="m" class="${P.sex==="m"?"pri":""}">Uomo</button></div>
   <p class="mute">Cambia misure (seno o torace), ciclo, silhouette, schede consigliate e testi.</p>
@@ -777,6 +779,7 @@ function openSettings(first){
   <button class="pri" id="sSave" style="width:100%;margin-top:14px;min-height:52px">${first?"Iniziamo":"Salva"}</button>
   <p class="mute" style="margin-top:12px">${NM.db?"I dati si sincronizzano sul tuo account e tra i tuoi dispositivi.":"Ora i dati sono salvati solo su questo dispositivo: apri l'app da Claude con il tuo account per sincronizzarli."}</p></div>`;
   document.body.append(sh);
+  NM.tut.afterSettings();
   const q = s => sh.querySelector(s); let sex = P.sex || "f";
   const cyc = () => { q("#cyc").style.display = sex === "m" ? "none" : ""; }; cyc();
   sh.querySelectorAll("[data-x]").forEach(b => b.onclick = () => { sex = b.dataset.x; sh.querySelectorAll("[data-x]").forEach(x => x.classList.toggle("pri", x === b)); q("#sFocus").value = sex === "m" ? "alto" : "basso"; cyc(); });
@@ -791,9 +794,11 @@ function openSettings(first){
     NM.saveProfile({name:v("#sName"), sex, height:v("#sH"), age:v("#sAge"), goalType:v("#sType"), goal:num(v("#sGoal"))||15, goalDate:v("#sGD")||"2027-08-01", focus:v("#sFocus"), start:v("#sStart")||startDate(), level:v("#sLvl")?+v("#sLvl"):null,
       cycle: sex === "m" ? null : (v("#sCyc")||null), cycleLen:num(v("#sLen"))||28, periodLen:num(v("#sPer"))||5, waterT:num(v("#sW"))||null, sleepT:num(v("#sSl"))||null, pal, mode, share:shr, avatar:q("#sAva").checked});
     sh.remove(); toast("Salvato"); render();
+    if (first) NM.tut.welcome();
   };
 }
 $("ava").onclick = () => openSettings(false);
+NM.openSettings = openSettings;
 
 /* ---------- avvio ---------- */
 const VIEWS = {"oggi":vOggi,"allena/sessione":vSessione,"allena/schede":vSchede,"allena/calendario":vCal,"allena/storico":vStorico,"cibo/diario":vDiario,"cibo/ricette":vRicette,
