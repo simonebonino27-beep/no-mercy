@@ -60,7 +60,7 @@ const TOPICS = [
 {id:"piano",p:"cibo/ricette",h:"Il piano dei giorni liberi",t:"Cucinare in anticipo",x:"Un'idea per preparare i pasti nei giorni liberi e averli pronti quando lavori.",f:"Prendilo come spunto, non come regola."},
 {id:"ricette",p:"cibo/ricette",s:".scroll",a:"no",t:"Le ricette",x:"I bottoni filtrano per tipo. Calorie e proteine sono indicative, a porzione.",f:"Tocca una ricetta per ingredienti e passaggi. <b>+ Ai pasti di oggi</b> la segna nel diario, <b>L'ho provata</b> ti dà 15 XP."},
 
-{id:"corpo",p:"progressi/corpo",s:".b3d",a:"corner",t:"La silhouette 3D",x:"Una figura costruita con le tue misure. Finché non le inserisci usa misure standard, quindi non preoccuparti se non ti somiglia.",f:"Trascina col dito per girarla, oppure usa Fronte, Lato, Dietro e Ruota."},
+{id:"corpo",p:"progressi/corpo",s:".b3d-ui",a:"end",g:".b3d",t:"La silhouette 3D",x:"Una figura costruita con le tue misure. Finché non le inserisci usa misure standard, quindi non preoccuparti se non ti somiglia.",f:"Trascina col dito per girarla, oppure usa Fronte, Lato, Dietro e Ruota."},
 {id:"confronta",p:"progressi/corpo",h:"Confronta con",t:"Salvare e confrontare",x:"La silhouette salvata compare in trasparenza sopra quella nuova, così vedi cosa è cambiato.",f:"Una volta al mese scrivi un nome (o lascia il mese) e premi Salva."},
 {id:"misure",p:"progressi/corpo",h:"Nuove misure",e:1,t:"Peso e misure",x:"È la base di tutto: silhouette, grafici, acqua e calorie partono da qui.",f:"Ogni 2 settimane, al mattino, con un metro morbido. Puoi compilare anche solo il peso. Poi <b>Salva misure</b>: sono 30 XP."},
 
@@ -123,6 +123,7 @@ function anchors(t){
 /* area da illuminare: la scheda intera, se c'è */
 function target(t){
   const a = anchors(t)[0]; if (!a) return null;
+  if (t.g) return document.querySelector(t.g) || a;
   if (t.a === "no" || t.a === "corner") return t.s === "#view" ? null : a;
   if (t.p === "impostazioni"){ const g = a.closest(".g2"); return g && a.tagName === "LABEL" ? g : a; }
   return a.closest(".card,.timerbar,.ex") || a;

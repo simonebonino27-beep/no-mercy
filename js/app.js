@@ -29,7 +29,7 @@ x:'<path d="M6 6l12 12M18 6 6 18"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path 
 const isM = () => S.p.sex === "m";
 const G = s => { const m = isM(); return s.replace(/\{a\}/g, m?"o":"a").replace(/\{e\}/g, m?"i":"e").replace(/\{la\}/g, m?"il":"la").replace(/\{amica\}/g, m?"il tuo migliore amico":"la tua migliore amica"); };
 const flds = (sex = S.p.sex) => D.FIELDS.map(f => f[0]==="seno" && sex==="m" ? ["seno","Torace","cm"] : f);
-const facts = () => D.FACTS.filter(f => isM() ? !f.startsWith("F:") : !f.startsWith("M:")).map(f => f.replace(/^[FM]:/, ""));
+const facts = () => D.FACTS.filter(f => (isM() || !f.startsWith("M:")) && (S.p.sex === "f" || !f.startsWith("F:"))).map(f => f.replace(/^[FM]:/, ""));
 const focus = () => S.p.focus || (isM() ? "alto" : "basso");
 const gaining = () => S.p.goalType === "aumentare";
 const goalDate = () => S.p.goalDate || "2027-08-01";
@@ -756,11 +756,11 @@ function openSettings(first){
   const P = S.p, sh = document.createElement("div"); sh.className = "sheet";
   const opt = (v, cur, l) => `<option value="${v}" ${cur===v?"selected":""}>${l}</option>`;
   let pal = D.PALS[P.pal] ? P.pal : (OLDPAL[P.pal] || "aurora"), mode = P.mode || "dark";
-  sh.innerHTML = `<div class="card" role="dialog" aria-label="Impostazioni"><div class="row sb"><h2>${first?"Benvenut"+(P.sex==="m"?"o":"a")+" in NO MERCY":"Profilo e impostazioni"}</h2>${first?"":'<button id="xS">Chiudi</button>'}</div>
+  sh.innerHTML = `<div class="card" role="dialog" aria-label="Impostazioni"><div class="row sb"><h2>${first?"Crea il tuo profilo":"Profilo e impostazioni"}</h2>${first?"":'<button id="xS">Chiudi</button>'}</div>
   ${first?'<p class="mute">Due minuti per creare il profilo: schede, misure, testi e coach si adattano a te.</p>':""}
   ${first?"":'<button id="sGuide" class="pri" type="button" style="width:100%;margin-top:14px">Guida e tutorial</button>'}
   <label for="sName">Nome</label><input id="sName" maxlength="24" value="${esc(P.name||"")}" autocomplete="given-name">
-  <label>Sesso</label><div class="g2" id="sSex"><button type="button" data-x="f" class="${P.sex!=="m"?"pri":""}">Donna</button><button type="button" data-x="m" class="${P.sex==="m"?"pri":""}">Uomo</button></div>
+  <label>Sesso</label><div class="g2" id="sSex"><button type="button" data-x="f" class="${P.sex==="f"||(!first&&P.sex!=="m")?"pri":""}">Donna</button><button type="button" data-x="m" class="${P.sex==="m"?"pri":""}">Uomo</button></div>
   <p class="mute">Cambia misure (seno o torace), ciclo, silhouette, schede consigliate e testi.</p>
   <div class="g2"><div><label for="sH">Altezza (cm)</label><input id="sH" inputmode="numeric" value="${esc(P.height||"")}"></div><div><label for="sAge">Età</label><input id="sAge" inputmode="numeric" value="${esc(P.age||"")}"></div></div>
   <label for="sType">Obiettivo</label><select id="sType">${opt("perdere",P.goalType||"perdere","Perdere peso e tonificare")}${opt("aumentare",P.goalType,"Mettere massa muscolare")}</select>
@@ -780,8 +780,8 @@ function openSettings(first){
   <p class="mute" style="margin-top:12px">${NM.db?"I dati si sincronizzano sul tuo account e tra i tuoi dispositivi.":"Ora i dati sono salvati solo su questo dispositivo: apri l'app da Claude con il tuo account per sincronizzarli."}</p></div>`;
   document.body.append(sh);
   NM.tut.afterSettings();
-  const q = s => sh.querySelector(s); let sex = P.sex || "f";
-  const cyc = () => { q("#cyc").style.display = sex === "m" ? "none" : ""; }; cyc();
+  const q = s => sh.querySelector(s); let sex = P.sex || (first ? "" : "f");
+  const cyc = () => { q("#cyc").style.display = sex === "f" ? "" : "none"; }; cyc();
   sh.querySelectorAll("[data-x]").forEach(b => b.onclick = () => { sex = b.dataset.x; sh.querySelectorAll("[data-x]").forEach(x => x.classList.toggle("pri", x === b)); q("#sFocus").value = sex === "m" ? "alto" : "basso"; cyc(); });
   const prev = () => { const p = D.PALS[pal], r = document.documentElement; r.style.setProperty("--a", p.a); r.style.setProperty("--b", p.b); r.style.setProperty("--on", p.on || "#fff"); let m = mode; if (m === "auto") m = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"; r.className = m; };
   sh.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { pal = b.dataset.p; sh.querySelectorAll("[data-p]").forEach(x => x.classList.toggle("on", x === b)); prev(); });
@@ -790,6 +790,7 @@ function openSettings(first){
   if (!first){ sh.onclick = e => { if (e.target === sh) close(); }; q("#xS").onclick = close; }
   q("#sSave").onclick = () => {
     const v = s => q(s).value.trim(); if (!v("#sName")){ toast("Scrivi il tuo nome"); q("#sName").focus(); return; }
+    if (!sex){ toast("Scegli donna o uomo"); q("#sSex").scrollIntoView({block:"center"}); return; }
     const shr = {}; sh.querySelectorAll("[data-sh]").forEach(c => shr[c.dataset.sh] = c.checked);
     NM.saveProfile({name:v("#sName"), sex, height:v("#sH"), age:v("#sAge"), goalType:v("#sType"), goal:num(v("#sGoal"))||15, goalDate:v("#sGD")||"2027-08-01", focus:v("#sFocus"), start:v("#sStart")||startDate(), level:v("#sLvl")?+v("#sLvl"):null,
       cycle: sex === "m" ? null : (v("#sCyc")||null), cycleLen:num(v("#sLen"))||28, periodLen:num(v("#sPer"))||5, waterT:num(v("#sW"))||null, sleepT:num(v("#sSl"))||null, pal, mode, share:shr, avatar:q("#sAva").checked});
