@@ -32,11 +32,14 @@ const TOPICS = [
 {id:"checkin",p:"oggi",h:"Come stai?",e:1,t:"Check-in",x:"Umore, energia e due righe su come ti senti. Le note restano private: il partner non le vede.",f:"Una volta al giorno scegli l'umore e premi <b>Salva check-in</b>. Sono 10 XP."},
 
 {id:"sessione",p:"allena/sessione",s:".hero",a:"corner",e:1,t:"L'allenamento di oggi",x:"Il coach ha già scelto la scheda giusta e te la mostra con i suoi esercizi.",f:"Quando sei in palestra premi <b>Inizia</b>: parte il cronometro e si aprono gli esercizi."},
+{id:"stima",p:"allena/sessione",s:"#go",a:"no",t:"Quanto dura",x:"Prima di iniziare vedi una durata stimata. La prima volta è generica, poi si calcola sui tuoi tempi veri.",f:"Usala per capire se ci stai con gli orari."},
+{id:"tempi",p:"allena/sessione",h:"Come segni i tempi",t:"Come segnare i tempi",x:"<b>Ogni serie</b> misura lavoro e riposi. <b>Esercizio intero</b> vuole meno tocchi: misura l'esercizio e la pausa prima del prossimo.",f:"Scegli prima di iniziare. Durante l'allenamento puoi cambiarlo per un singolo esercizio, finché non lo hai cominciato."},
 {id:"scegli",p:"allena/sessione",h:"Scegli la scheda",t:"Scegliere un'altra scheda",x:"Quella con scritto «Prossima» è il turno giusto nella rotazione.",f:"Vuoi farne un'altra? Toccala qui, poi premi Inizia."},
 {id:"riscaldamento",p:"allena/sessione",h:"Riscaldamento",t:"Riscaldamento",x:"Pochi minuti per preparare articolazioni e muscoli.",f:"Fallo prima della prima serie. Il defaticamento lo trovi in fondo, a fine allenamento."},
-{id:"serie",p:"allena/sessione",s:".sets",a:"no",live:1,e:1,demo:"sets",t:"Segnare le serie",x:"Ogni riga è una serie. «Prima» è quello che hai fatto l'ultima volta, così sai cosa battere.",f:"Finita la serie scrivi kg e ripetizioni e tocca la <b>spunta</b>. Contano solo le serie con la spunta. Se lasci vuote le ripetizioni, le mette l'app."},
+{id:"serie",p:"allena/sessione",s:".sets",a:"no",live:1,e:1,demo:"sets",t:"Segnare le serie",x:"Ogni riga è una serie. «Prima» è quello che hai fatto l'ultima volta, così sai cosa battere.",f:"Finita la serie controlla kg e ripetizioni. Con <b>Finito</b> la spunta si mette da sola, oppure toccala tu. Contano solo le serie con la spunta. Se lasci vuote le ripetizioni, le mette l'app."},
+{id:"fasi",p:"allena/sessione",s:".ph .phl",a:"end",live:1,e:1,t:"Inizia, Finito e riposo",x:"Il riquadro in alto ti guida: esercizio, conto alla rovescia del riposo, esercizio dopo. A fine riposo senti un suono e, su Android, una vibrazione. Lo schermo resta acceso.",f:"Premi <b>Inizia</b> quando parti e <b>Finito</b> quando smetti. Con −15 e +15 cambi il riposo: l'app se lo ricorda per quell'esercizio."},
 {id:"coach",p:"allena/sessione",s:".coach",a:"end",all:1,live:1,t:"Il consiglio del coach",x:"Il peso suggerito nasce dall'ultima volta. Se hai chiuso tutte le serie al massimo delle ripetizioni ti fa salire, altrimenti ti fa consolidare.",f:"La prima volta scegli un peso con cui potresti fare ancora 2 ripetizioni."},
-{id:"cronometro",p:"allena/sessione",s:".timerbar > div:first-child",a:"end",live:1,t:"Cronometro, volume e Fine",x:"In alto vedi il tempo e il volume, cioè i kg totali sollevati (peso × ripetizioni).",f:"Alla fine premi <b>Fine</b> o <b>Termina allenamento</b>, prima di mezzanotte: l'allenamento appartiene al giorno in cui lo inizi."},
+{id:"cronometro",p:"allena/sessione",s:".tb1 > div:first-child",a:"end",live:1,t:"Tempo totale, volume e Fine",x:"In alto vedi il tempo totale e il volume, cioè i kg totali sollevati (peso × ripetizioni).",f:"Alla fine premi <b>Fine</b> o <b>Termina allenamento</b>, prima di mezzanotte: l'allenamento appartiene al giorno in cui lo inizi."},
 {id:"modifica",p:"allena/sessione",h:"Aggiungi esercizio",live:1,t:"Cambiare gli esercizi al volo",x:"Macchina occupata? Con le frecce sposti l'esercizio, con <b>+ Serie</b> e <b>− Serie</b> cambi le serie, con <b>Togli</b> lo elimini.",f:"Per aggiungerne uno sceglilo dall'elenco e premi Aggiungi. Vale solo per oggi: la scheda non cambia."},
 {id:"cardio",p:"allena/sessione",h:"Cardio",live:1,t:"Cardio",x:"Camminata, bici, corsa e altro. Il coach consiglia un minuto in più ogni settimana, fino a 25.",f:"Scegli il tipo e scrivi i minuti prima di terminare."},
 
@@ -50,7 +53,7 @@ const TOPICS = [
 {id:"numeri",p:"allena/storico",s:".g3",a:"no",t:"I tuoi totali",x:"Allenamenti fatti, kg sollevati in tutto (la «t» sono tonnellate) e record battuti.",f:"Si aggiornano da soli."},
 {id:"volume",p:"allena/storico",h:"Volume per settimana",t:"Volume per settimana",x:"I kg totali sollevati in ognuna delle ultime 8 settimane.",f:"Nel tempo dovrebbe salire piano piano. Se una settimana scende, è normale."},
 {id:"rm",p:"allena/storico",h:"Progressi per esercizio",t:"Progressi per esercizio",x:"Mostra il massimale stimato: il peso che potresti sollevare una volta sola, calcolato dalle tue serie.",f:"Scegli l'esercizio dal menu. Compare dopo il primo allenamento con i pesi."},
-{id:"sessioni",p:"allena/storico",h:"Sessioni",t:"Le sessioni passate",x:"Tutti gli allenamenti finiti. «PR» vuol dire record personale.",f:"Tocca una sessione per rivedere pesi e ripetizioni."},
+{id:"sessioni",p:"allena/storico",h:"Sessioni",t:"Le sessioni passate",x:"Tutti gli allenamenti finiti, con i tempi di esercizi e riposi. «PR» vuol dire record personale.",f:"Tocca una sessione per rivedere pesi e ripetizioni."},
 
 {id:"giorno",p:"cibo/diario",s:".card h2",a:"end",t:"Il giorno e le calorie rimaste",x:"Vedi quante calorie hai segnato e quante mancano. Se hai inserito il peso compare anche una stima delle proteine.",f:"Con le frecce torni ai giorni scorsi, se hai dimenticato qualcosa."},
 {id:"pasto",p:"cibo/diario",h:"Aggiungi un pasto",e:1,t:"Aggiungere un pasto",x:"Le calorie le scrivi tu: l'app non le cerca da sola. Le trovi sull'etichetta. Le proteine sono facoltative.",f:"Scegli il pasto, scrivi cosa e quante calorie, poi Aggiungi. La prossima volta lo ritrovi sotto «Già mangiati» e basta un tocco."},
@@ -64,7 +67,7 @@ const TOPICS = [
 {id:"aspetto",p:"progressi/corpo",h:"Personalizza l'avatar",t:"Personalizzare l'avatar",x:"Capelli, colore, pelle, vestiti e, per gli uomini, la barba.",f:"Tocca le opzioni: l'avatar cambia subito e si salva da solo."},
 {id:"chili",p:"progressi/corpo",h:"Dove metti i chili",t:"Dove metti i chili",x:"Due persone con lo stesso peso hanno corpi diversi. I cursori spostano pancia, fianchi, cosce e muscoli.",f:"Prima inserisci peso e misure, poi regola i cursori. Le circonferenze misurate restano quelle, quindi alcuni cursori si notano meno."},
 {id:"confronta",p:"progressi/corpo",h:"Confronta con",t:"Salvare e confrontare",x:"La silhouette salvata compare in trasparenza sopra quella nuova, così vedi cosa è cambiato.",f:"Una volta al mese scrivi un nome (o lascia il mese) e premi Salva."},
-{id:"misure",p:"progressi/corpo",h:"Nuove misure",e:1,t:"Peso e misure",x:"È la base di tutto: silhouette, grafici, acqua e calorie partono da qui.",f:"Ogni 2 settimane, al mattino, con un metro morbido. Puoi compilare anche solo il peso. Poi <b>Salva misure</b>: sono 30 XP."},
+{id:"misure",p:"progressi/corpo",h:"Nuove misure",e:1,t:"Peso e misure",x:"È la base di tutto: silhouette, grafici, acqua e calorie partono da qui.",f:"Ogni 2 settimane, al mattino, con un metro morbido. L'addome si misura all'ombelico. Puoi compilare anche solo il peso. Poi <b>Salva misure</b>: sono 30 XP."},
 
 {id:"gpeso",p:"progressi/grafici",h:"Peso",t:"Grafico del peso",x:"Partenza, oggi e obiettivo. La linea tratteggiata è dove vuoi arrivare.",f:"Compare dal secondo peso inserito. Guarda la tendenza, non il singolo giorno."},
 {id:"gmisure",p:"progressi/grafici",h:"Misure",t:"Grafico delle misure",x:"Una misura alla volta nel tempo.",f:"Tocca vita, fianchi, braccio e così via per cambiare."},
@@ -156,6 +159,7 @@ function sheet(html, label, cls = ""){
   document.body.append(el); el.firstElementChild.focus({preventScroll:true});
   return {el, close};
 }
+T.sheet = sheet;
 const topicHtml = t => `<p>${textOf(t)}</p>${t.demo && DEMO[t.demo] ? DEMO[t.demo] : ""}<p class="todo"><b>Cosa fare.</b> ${G(t.f)}</p>${offNote(t) ? `<p class="mute">${offNote(t)}</p>` : ""}`;
 
 T.help = id => {

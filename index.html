@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b10">
 <title>NO MERCY</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5">
+<meta name="apple-mobile-web-app-title" content="NO MERCY"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="Un personal trainer da tasca per due: schede in palestra serie per serie con suggerimenti sui carichi e record personali, diario di calorie, acqua e sonno, report settimanali e mensili. Una silhouette 3D costruita dalle misure si salva mese per mese e si sovrappone per vedere i progressi. Profilo social di coppia con bacheca, like, commenti, chat e sfide; tema scuro a gradiente con colori personalizzabili.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -54,7 +58,7 @@ main{max-width:760px;margin:0 auto;padding:0 14px}
 button svg{width:20px;height:20px;flex:none}
 @keyframes pul{50%{opacity:.3}}
 </style>
-<header class="top"><div class="in"><div class="brand"><span class="gt">NO MERCY</span></div><div id="sync" class="sync"></div><button id="helpB" aria-label="Aiuto su questa pagina">?</button><button class="ava" id="ava" aria-label="Profilo e impostazioni">?</button></div></header>
+<header class="top"><div class="in"><div class="brand"><img src="icons/marchio-96.png" alt="" width="34" height="34"><span class="gt">NO MERCY</span></div><div id="sync" class="sync"></div><button id="helpB" aria-label="Aiuto su questa pagina">?</button><button class="ava" id="ava" aria-label="Profilo e impostazioni">?</button></div></header>
 
 <main id="view"><div class="card"><p>Sto caricando…</p></div></main>
 
@@ -64,7 +68,7 @@ nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;text-de
 nav.tabs a svg{width:24px;height:24px}nav.tabs a.on{color:var(--ink)}nav.tabs a.on svg{stroke:url(#tg)}
 nav.tabs a .dot{position:absolute;top:4px;right:26%;width:9px;height:9px;border-radius:50%;background:var(--a);box-shadow:0 0 0 2px var(--bg)}
 .seg{display:flex;gap:4px;background:var(--card);padding:4px;border-radius:16px;margin:12px 0;overflow-x:auto;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
-.seg a{flex:1 0 auto;text-align:center;text-decoration:none;padding:9px 12px;border-radius:12px;font-size:14px;font-weight:800;color:var(--mute);white-space:nowrap}.seg a.on{background:var(--card2);color:var(--ink)}
+.seg a{flex:1 0 auto;text-align:center;text-decoration:none;padding:9px 7px;border-radius:12px;font-size:13.5px;letter-spacing:-.01em;font-weight:800;color:var(--mute);white-space:nowrap}.seg a.on{background:var(--card2);color:var(--ink)}
 </style>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--a)"/><stop offset="1" stop-color="var(--b)"/></linearGradient></defs></svg>
 <nav class="tabs" id="tabs"></nav>
@@ -96,8 +100,14 @@ nav.tabs a .dot{position:absolute;top:4px;right:26%;width:9px;height:9px;border-
 .sets .ok.on{background:var(--grad);color:var(--on)}
 .sets .n{font-weight:900;text-align:center}.sets .done input{background:transparent;border-color:var(--line)}
 .prtag{font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;background:var(--grad);color:var(--on)}
-.timerbar{position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:10;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:18px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;border:1px solid var(--line)}
-.timerbar b{font-size:22px}
+.timerbar{position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:10;background:var(--card);border-radius:22px;padding:12px 14px;margin:10px 0;border:1px solid var(--line);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.tb1{display:flex;justify-content:space-between;align-items:center;gap:10px}.tb1 b{font-size:18px;font-variant-numeric:tabular-nums}.tb1 .mute{font-size:12px}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.phl b{display:block;font-size:17px;line-height:1.2}.phl .mute{font-size:13px}.pc{font-size:40px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.phb{grid-column:1/-1;display:flex;gap:8px}.phb .pri{flex:1;min-height:54px;font-size:18px}
+.phs{grid-column:1/-1;display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:13px}.stp{display:flex;align-items:center;flex:1;justify-content:space-between;max-width:150px;background:var(--card2);border-radius:14px}.stp button{width:36px;padding:0;background:transparent;font-size:22px}.stp span{white-space:nowrap;text-align:center}
+.ex.cur{box-shadow:0 0 0 2px var(--a)}.ex.dn{opacity:.65}.tmsw{width:100%;margin-top:10px;font-size:13px;min-height:40px}
+.tbar{display:flex;gap:3px;height:16px;margin-bottom:10px}.tbar i{border-radius:5px;min-width:4px}.tl{display:flex;align-items:center;gap:10px;padding:4px 0}.tl i{width:12px;height:12px;border-radius:4px;flex:none}.tl span{flex:1}.tsheet .li{gap:12px}.tsheet .li>span{min-width:0}.tsheet .li>b{flex:none}.tsheet h4{margin:18px 0 4px;font-size:16px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .cal .h{font-size:12px;color:var(--mute);font-weight:800}
 .cal button{padding:2px;min-height:56px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:15px;background:var(--card2);border:2px solid transparent;position:relative}
@@ -117,6 +127,9 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
 .b3d.stick{position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:6;height:300px;box-shadow:0 12px 24px var(--bg)}
 details.card>summary{display:flex;align-items:center}details.card>summary::after{content:"⌄";margin-left:auto;font-weight:900;color:var(--mute);transition:transform .2s}details.card[open]>summary::after{transform:rotate(180deg)}
 #firstSteps>summary{display:block}#firstSteps>summary::after{content:none}
+.brand{display:flex;align-items:center;gap:9px;white-space:nowrap}.brand img{border-radius:9px;flex:none}
+.logo1{display:block;width:100%;height:auto;box-sizing:border-box;max-width:300px;margin:0 auto 16px;padding:14px 18px;border-radius:26px;background:radial-gradient(circle at 50% 40%,#fff,#cfd1d7)}
+.nw>button,.nw>.ghost{flex:none}.phb.nw>button{flex:1}.g3>button{padding-left:6px;padding-right:6px}.banner.row{justify-content:space-between}
 .dotc{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:1px solid rgba(255,255,255,.3)}
 .dist{display:grid;grid-template-columns:76px minmax(0,1fr) 30px;gap:10px;align-items:center;font-weight:700;font-size:14px}.dist input{padding:0;background:transparent;accent-color:var(--a);border:0}.dist b{text-align:right}
 .b3d-load{display:grid;place-items:center;height:100%;color:var(--mute);font-size:14px}
@@ -226,11 +239,12 @@ body.touring{padding-bottom:75vh}body.touring .sheet>.card{padding-bottom:75vh}
 .flash{animation:flash 1.8s}@keyframes flash{0%,60%{box-shadow:0 0 0 3px var(--a)}}
 </style>
 
-<script src="js/data.js?v=3"></script>
-<script src="js/fx.js?v=3"></script>
-<script src="js/store.js?v=3"></script>
-<script src="js/body3d.js?v=3"></script>
-<script src="js/tutorial.js?v=3"></script>
-<script src="js/app.js?v=3"></script>
+<script src="js/data.js?v=5"></script>
+<script src="js/fx.js?v=5"></script>
+<script src="js/store.js?v=5"></script>
+<script src="js/body3d.js?v=5"></script>
+<script src="js/tempi.js?v=5"></script>
+<script src="js/tutorial.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>

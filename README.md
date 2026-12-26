@@ -15,3 +15,6 @@ Parte da solo dopo la creazione del profilo. Si riapre dal cerchio in alto a des
 
 ## Corpo 3D
 `assets/body_f.bin` e `assets/body_m.bin` derivano dai modelli di [MakeHuman](https://github.com/makehumancommunity/makehuman), rilasciati con licenza CC0. Il motore è in `js/body3d.js`.
+
+## Tempi dell'allenamento
+Calcoli, suono e schermo acceso sono in `js/tempi.js`. Le icone dell'app sono in `icons/`, il manifest in `manifest.webmanifest`.
